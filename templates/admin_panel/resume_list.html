@@ -1,0 +1,20 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="card">
+  <h5 class="card-header">Resume: <a href="{{ resume.resume_file.url }}" target="_blank">{{ resume.resume_file.name }}</a></h5>
+  <div class="card-body">
+    <h5 class="card-title">ATS Score: {{ resume.analysis_dict.ats_score|floatformat:1 }}</h5>
+    <p class="card-text">
+        Skills: {{ resume.analysis_dict.skills }}<br>
+Total Experience: {{ resume.analysis_dict.total_experience_years|length }}<br>
+Career Gap: {{ resume.analysis_dict.career_gaps|length }}<br>
+Course Recommendation Courses: {{ resume.analysis_dict.recommendations }}<br>
+Status: {{ resume_suggest.status }}<br>
+Career Path Suggestions: {{ resume_suggest.suggested_path }}<br>
+    </p>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-primary">Back</a>
+  </div>
+</div>
+{% endblock %}

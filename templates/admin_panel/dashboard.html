@@ -1,0 +1,28 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+{% block content %}
+
+    <table class="table table-bordered" >
+        <thead>
+            <tr><th>ID</th>
+                <th>File</th>
+            <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for resume in resumes %}
+            <tr>
+                <td>{{ resume.id }}</td>
+                <td><a href="{{ resume.resume_file.url }}" target="_blank">{{ resume.resume_file.name }}</a></td>
+
+                <td>
+                    <a class="btn btn-primary" href="{% url 'faculty_view' resume.id %} ">Make Approve & Suggest Career Path</a>
+                    <a class="btn btn-primary" href="{% url 'resume_view' resume.id %}">View</a>
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

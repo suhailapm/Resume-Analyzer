@@ -1,0 +1,137 @@
+{% extends 'resume_app/base.html' %}
+{% block title %}Resume Analysis Dashboard{% endblock %}
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fw-bold mb-0">
+                <i class="fas fa-chart-line text-primary me-2"></i>Analysis Dashboard
+            </h1>
+            <a href="{% url 'upload_resume' %}" class="btn btn-gradient">
+                <i class="fas fa-plus me-2"></i>Upload New
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for resume in resumes %}
+    <div class="col-lg-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header bg-gradient-primary text-white p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1 fw-bold">{{ resume.resume_file.name|slice:":40" }}{% if resume.resume_file.name|length > 40 %}...{% endif %}</h5>
+                        <small class="opacity-75">{{ resume.uploaded_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    <a href="{{ resume.resume_file.url }}" target="_blank" class="btn btn-sm btn-light">
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                {% with analysis=resume.analysis_dict %}
+                <!-- ATS Score Badge -->
+                <div class="text-center mb-4">
+                    <div class="ats-score mb-2 {% if analysis.ats_score >= 70 %}badge-score-high{% elif analysis.ats_score >= 50 %}badge-score-medium{% else %}badge-score-low{% endif %} px-4 py-3 rounded-pill d-inline-block">
+                        {{ analysis.ats_score }}/100
+                    </div>
+                    <small class="text-muted">ATS Score</small>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="fw-bold fs-5 text-primary">{{ analysis.total_experience_years }}</div>
+                        <small class="text-muted">Years Exp</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold fs-5 text-success">{{ analysis.skills|length }}</div>
+                        <small class="text-muted">Skills</small>
+                    </div>
+                    <div class="col-4">
+                        {% if analysis.career_gaps %}
+                            <div class="fw-bold fs-5 text-warning">{{ analysis.career_gaps|length }}</div>
+                            <small class="text-muted">Gaps</small>
+                        {% else %}
+                            <i class="fas fa-check-circle text-success fa-lg"></i>
+                            <small class="text-success d-block">No Gaps</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick View -->
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-star me-2 text-warning"></i>Top Skills</h6>
+                    <div class="mb-3">
+                        {% for skill in analysis.skills|slice:":5" %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ skill|title }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                {% if analysis.recommendations %}
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-graduation-cap me-2 text-info"></i>Recommendations</h6>
+                    <div class="text-start">
+                        {% for rec in analysis.recommendations|slice:":2" %}
+                            <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
+                                <i class="fas fa-lightbulb text-warning me-2"></i>
+                                <span class="small">{{ rec }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- View Full Analysis -->
+                <button class="btn btn-outline-primary w-100" type="button" data-bs-toggle="collapse" data-bs-target="#analysis{{ resume.id }}">
+                    <i class="fas fa-eye me-2"></i>View Full Analysis
+                </button>
+                {% endwith %}
+            </div>
+
+            <!-- Collapsible Full Analysis -->
+            <div class="collapse mt-3" id="analysis{{ resume.id }}">
+                <div class="card-body border-top p-4">
+                    <pre class="bg-light p-3 rounded text-wrap small" style="max-height: 300px; overflow-y: auto;">{{ resume.analysis_dict|safe }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-inbox fa-5x text-muted mb-4"></i>
+        <h3 class="text-muted mb-3">No resumes analyzed yet</h3>
+        <a href="{% url 'upload_resume' %}" class="btn btn-gradient btn-lg">
+            <i class="fas fa-upload me-2"></i>Upload Your First Resume
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+<!--
+<h2>Analyzed Resumes</h2>
+{% for resume in resumes %}
+    <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+        <h4><a href="{{ resume.resume_file.url }}" target="_blank">{{ resume.resume_file.name }}</a></h4>
+        <p>Uploaded: {{ resume.uploaded_at }}</p>
+        <details>
+            <summary>Analysis Details</summary>
+            <pre>ATS Score: {{ resume.analysis_dict.ats_score}}</pre>
+            <pre>Education: {{ resume.analysis_dict.education }}</pre>
+            <pre>Skills: {{ resume.analysis_dict.skills}}</pre>
+            <pre>Total Experience: {{ resume.analysis_dict.total_experience_years}}</pre>
+            <pre>Career Gap: {{ resume.analysis_dict.career_gaps}}</pre>
+            <pre>Recommended Courses : {{ resume.analysis_dict.recommendations}}</pre>
+        </details>
+    </div>
+{% empty %}
+    <p>No resumes yet. <a href="{% url 'upload_resume' %}">Upload one</a>.</p>
+{% endfor %}
+<a href="{% url 'upload_resume' %}">Upload Another Resume</a>
+--!>
+
